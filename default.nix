@@ -472,7 +472,7 @@ in {
     fetchzipRhys-T = pkgs.fetchzip.override { fetchurl = self.fetchurlRhys-T; };
     
     fuzziqersoftwareFmtPatchHook = callPackage ./pkgs/resource_dasm/fmt-patch-hook {};
-    phosg = callPackage ./pkgs/resource_dasm/phosg.nix {};
+    phosg = callPackage ./pkgs/resource_dasm/phosg {};
     resource_dasm = callPackage ./pkgs/resource_dasm {};
     
     shapez-ce = callPackage ./pkgs/shapez-ce {};

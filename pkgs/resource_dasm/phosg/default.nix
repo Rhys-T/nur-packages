@@ -10,6 +10,10 @@ in stdenv.mkDerivation rec {
         rev = "dd7d59e7b81df5ef156691d7cf18f79f77e3bc6c";
         hash = "sha256-C5f6TGXqD9nv+Gl8wKOYBSWIuQZIqoh2aoxG12SqYIU=";
     };
+    patches = [
+        # error: 'float_data' may be used uninitialized [-Werror=maybe-uninitialized]
+        ./0001-fix-uninitialized-float.patch
+    ];
     postPatch = ''
         substituteInPlace CMakeLists.txt \
             --replace-fail 'set(CMAKE_OSX_ARCHITECTURES' '#set(CMAKE_OSX_ARCHITECTURES'
