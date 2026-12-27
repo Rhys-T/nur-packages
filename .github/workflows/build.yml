@@ -60,22 +60,24 @@ jobs:
               # "Lnx A64/ubuntu-24.04-arm",
               # "Mac x64/macos-15-intel",
               # "Mac A64/macos-latest",
-              "Lnx x64/x86_64-linux",
-              "Lnx A64/aarch64-linux",
-              "Mac x64/x86_64-darwin",
+              # "Lnx x64/x86_64-linux",
+              # "Lnx A64/aarch64-linux",
+              # "Mac x64/x86_64-darwin",
               "Mac A64/aarch64-darwin",
             empty] as $systems |
             
             [
-              "nixpkgs-unstable",
-              # "nixos-unstable",
-              "nixos-\(($beta, $stable, $oldStable) | select(. != null))",
+              "fix-mame-clang-23",
+              # "nixpkgs-unstable",
+              # # "nixos-unstable",
+              # "nixos-\(($beta, $stable, $oldStable) | select(. != null))",
             empty] as $nixpkgss |
             
             [
-              "base",
-              "hbmame",
-              "qemu-screamer",
+              # "base",
+              # "hbmame",
+              # "qemu-screamer",
+              "mame",
             empty] as $subsets |
             
             {include: [
@@ -138,7 +140,7 @@ jobs:
           fi
           unpackPIDs=()
           jq -r '[.include[].nixpkgs] | unique[]' matrix.json | while IFS= read -r nixpkgs; do
-            nix-instantiate --eval -E '{nixpkgs}: nixpkgs + ": " + (builtins.getFlake "github:NixOS/nixpkgs/${nixpkgs}").lib.version' --argstr nixpkgs "$nixpkgs" &
+            nix-instantiate --eval -E '{nixpkgs}: nixpkgs + ": " + (builtins.getFlake "github:Rhys-T/nixpkgs/${nixpkgs}").lib.version' --argstr nixpkgs "$nixpkgs" &
             unpackPIDs+=("$!")
           done
           result=true
@@ -222,7 +224,7 @@ jobs:
         restore-keys: nixCache-${{ needs.define-matrix.outputs.cachePrefix }}
     - name: Set NIX_PATH
       run: |
-        nix registry pin myNixpkgs "github:NixOS/nixpkgs/${{ matrix.nixpkgs }}"
+        nix registry pin myNixpkgs "github:Rhys-T/nixpkgs/${{ matrix.nixpkgs }}"
         echo -E 'NIX_PATH=nixpkgs=flake:myNixpkgs' >> "$GITHUB_ENV"
     - name: Show nixpkgs version
       run: nix-instantiate --eval -E '(import <nixpkgs/lib>).version'
@@ -274,7 +276,7 @@ jobs:
         echo -En '${{ matrix.subset }}' > "$tempFlake/conf/ciSubsetName"
         cat <<EOF >"$tempFlake/flake.nix"
         {
-          inputs.nixpkgs.url = "github:NixOS/nixpkgs/${{ matrix.nixpkgs }}";
+          inputs.nixpkgs.url = "github:Rhys-T/nixpkgs/${{ matrix.nixpkgs }}";
           inputs.Rhys-T.url = $(nix-instantiate --eval -E '"git+file://" + toString ./. + "?shallow=1"');
           inputs.Rhys-T.inputs.nixpkgs.follows = "nixpkgs";
           inputs.Rhys-T.inputs.ciSubsetName = {
